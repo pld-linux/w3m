@@ -9,13 +9,13 @@ Summary(pl.UTF-8):	Przeglądarka WWW pracująca w trybie tekstowym
 Summary(pt_BR.UTF-8):	O w3m é um paginador, mas pode ser usado também como um navegador WWW
 Summary(tr.UTF-8):	Metin ekranda WWW tarayıcı
 Name:		w3m
-Version:	0.5.3
-Release:	10
+Version:	0.5.6
+Release:	1
 Epoch:		1
 License:	MIT-like
 Group:		Applications/Networking
-Source0:	http://downloads.sourceforge.net/w3m/%{name}-%{version}.tar.gz
-# Source0-md5:	1b845a983a50b8dec0169ac48479eacc
+Source0:	https://git.sr.ht/~rkta/w3m/archive/v%{version}.tar.gz
+# Source0-md5:	f49abd197b60d71dc6b95a00ea584b65
 Patch0:		%{name}-gzip_fallback.patch
 Patch1:		%{name}-nolibs.patch
 Patch2:		%{name}-0.5.3-parallel-make.patch
@@ -28,7 +28,7 @@ Patch8:		%{name}-configure.patch
 Patch9:		%{name}-x11.patch
 Patch10:	imlib2-pc.patch
 Patch11:	parallel-build.patch
-URL:		http://w3m.sourceforge.net/
+URL:		https://git.sr.ht/~rkta/w3m
 BuildRequires:	autoconf
 BuildRequires:	automake
 BuildRequires:	gc-devel
@@ -94,26 +94,26 @@ Ten pakiet pozwala przeglądarce w3m wyświetlać obrazki w xtermie lub
 na linuksowym framebufferze.
 
 %prep
-%setup -q
+%setup -q -n %{name}-v%{version}
 %patch -P0 -p1
 %patch -P1 -p1
 %patch -P2 -p1
-%patch -P3 -p1
-%patch -P4 -p1
-%patch -P5 -p1
+#%%patch -P3 -p1
+#%%patch -P4 -p1
+#%%patch -P5 -p1
 %patch -P6 -p1
-%patch -P7 -p1
-%patch -P8 -p1
-%patch -P9 -p1
-%patch -P10 -p1
-%patch -P11 -p1
+#%%patch -P7 -p1
+#%%patch -P8 -p1
+#%%patch -P9 -p1
+#%%patch -P10 -p1
+#%%patch -P11 -p1
 
 %{__sed} '/^AC_PROG_CXX$/d' -i configure.ac
 
 %build
 cp -f /usr/share/automake/config.sub .
 %{__gettextize}
-%{__aclocal}
+%{__aclocal} -I %{_datadir}/gettext/m4
 %{__autoconf}
 %configure \
 	mkdir_p="mkdir -p" \
@@ -159,12 +159,15 @@ rm -rf $RPM_BUILD_ROOT
 %attr(755,root,root) %{_libexecdir}/w3m/cgi-bin/w3mhelperpanel
 %dir %{_datadir}/w3m
 %{_datadir}/w3m/w3mhelp.html
+%{_datadir}/w3m/w3mhelp*de.*
 %{_datadir}/w3m/w3mhelp*en.*
 %lang(ja) %{_datadir}/w3m/w3mhelp*ja.*
 %{_datadir}/w3m/w3mhelp-funcname.pl
 %{_mandir}/man1/w3m.1*
 %{_mandir}/man1/w3mman.1*
 %lang(ja) %{_mandir}/ja/man1/w3m.1*
+%lang(de) %{_mandir}/de/man1/w3m.1*
+%lang(de) %{_mandir}/de/man1/w3mman.1*
 
 %if %{with image}
 %files imgdisplay
