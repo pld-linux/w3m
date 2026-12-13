@@ -1,5 +1,8 @@
+# TODO:
+# - migemo (Japanese incremental search method?
+#
 # Conditional build:
-%bcond_without	image 	# build without image support
+%bcond_without	image 	# image support
 
 Summary:	Text based browser for the world wide web
 Summary(de.UTF-8):	Text-Browser für das WWW
@@ -10,7 +13,7 @@ Summary(pt_BR.UTF-8):	O w3m é um paginador, mas pode ser usado também como um 
 Summary(tr.UTF-8):	Metin ekranda WWW tarayıcı
 Name:		w3m
 Version:	0.5.6
-Release:	1
+Release:	2
 Epoch:		1
 License:	MIT-like
 Group:		Applications/Networking
@@ -19,19 +22,11 @@ Source0:	https://git.sr.ht/~rkta/w3m/archive/v%{version}.tar.gz
 Patch0:		%{name}-gzip_fallback.patch
 Patch1:		%{name}-nolibs.patch
 Patch2:		%{name}-0.5.3-parallel-make.patch
-Patch3:		%{name}-0.5.2-fix_gcc_error.patch
-Patch4:		%{name}-gc.patch
-Patch5:		format-security.patch
 Patch6:		ac-gettext.patch
-Patch7:		openssl.patch
-Patch8:		%{name}-configure.patch
-Patch9:		%{name}-x11.patch
-Patch10:	imlib2-pc.patch
-Patch11:	parallel-build.patch
 URL:		https://git.sr.ht/~rkta/w3m
-BuildRequires:	autoconf
+BuildRequires:	autoconf >= 2.50
 BuildRequires:	automake
-BuildRequires:	gc-devel
+BuildRequires:	gc-devel >= 7.2
 BuildRequires:	gettext-tools
 BuildRequires:	gpm-devel
 %if %{with image}
@@ -42,6 +37,8 @@ BuildRequires:	ncurses-devel >= 5.0
 BuildRequires:	openssl-devel >= 0.9.7d
 BuildRequires:	pkgconfig
 BuildRequires:	sed >= 4.0
+BuildRequires:	zlib-devel
+Requires:	gc%{?_isa} >= 7.2
 Provides:	webclient
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
@@ -82,8 +79,8 @@ formlar ve tablolar için desteği vardır.
 Summary:	Image display support for w3m
 Summary(pl.UTF-8):	Wyświetlanie obrazków dla w3m
 Group:		Applications/Networking
-Requires:	%{name} = %{epoch}:%{version}-%{release}
-Requires:	imlib2 >= 1.1.0
+Requires:	%{name}%{?_isa} = %{epoch}:%{version}-%{release}
+Requires:	imlib2%{?_isa} >= 1.1.0
 
 %description imgdisplay
 Install this package if you want to display images in w3m run on xterm
@@ -98,21 +95,14 @@ na linuksowym framebufferze.
 %patch -P0 -p1
 %patch -P1 -p1
 %patch -P2 -p1
-#%%patch -P3 -p1
-#%%patch -P4 -p1
-#%%patch -P5 -p1
 %patch -P6 -p1
-#%%patch -P7 -p1
-#%%patch -P8 -p1
-#%%patch -P9 -p1
-#%%patch -P10 -p1
-#%%patch -P11 -p1
 
 %{__sed} '/^AC_PROG_CXX$/d' -i configure.ac
 
 %build
 cp -f /usr/share/automake/config.sub .
 %{__gettextize}
+# no macro dir defined, so gettextize doesn't copy files
 %{__aclocal} -I %{_datadir}/gettext/m4
 %{__autoconf}
 %configure \
@@ -125,9 +115,9 @@ cp -f /usr/share/automake/config.sub .
 	--disable-image \
 %endif
 	--enable-keymap=lynx \
+	--with-browser=%{_bindir}/firefox \
 	--with-editor=/bin/vi \
 	--with-mailer=/bin/mail \
-	--with-browser=%{_bindir}/mozilla \
 	--with-termlib=ncurses
 
 %install
@@ -139,6 +129,8 @@ install -d $RPM_BUILD_ROOT%{_mandir}/man1
 
 # symlink instead of duplicated file
 ln -sf w3mhelp-lynx_en.html $RPM_BUILD_ROOT%{_datadir}/w3m/w3mhelp.html
+
+%{__mv} $RPM_BUILD_ROOT%{_localedir}/{sv_SE,sv}
 
 %find_lang %{name}
 
@@ -159,10 +151,10 @@ rm -rf $RPM_BUILD_ROOT
 %attr(755,root,root) %{_libexecdir}/w3m/cgi-bin/w3mhelperpanel
 %dir %{_datadir}/w3m
 %{_datadir}/w3m/w3mhelp.html
-%{_datadir}/w3m/w3mhelp*de.*
-%{_datadir}/w3m/w3mhelp*en.*
-%lang(ja) %{_datadir}/w3m/w3mhelp*ja.*
 %{_datadir}/w3m/w3mhelp-funcname.pl
+%{_datadir}/w3m/w3mhelp-*en.*
+%lang(de) %{_datadir}/w3m/w3mhelp-*de.*
+%lang(ja) %{_datadir}/w3m/w3mhelp-*ja.*
 %{_mandir}/man1/w3m.1*
 %{_mandir}/man1/w3mman.1*
 %lang(ja) %{_mandir}/ja/man1/w3m.1*
